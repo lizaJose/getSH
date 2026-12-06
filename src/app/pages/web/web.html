@@ -476,15 +476,121 @@
 
       <p class="section-description">
         Identify server-side request functionality and determine whether the application can access
-        internal resources.
+        internal resources. Use these techniques only in authorized environments.
       </p>
 
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Attack Surface &amp; Impact </mat-panel-title>
+        </mat-expansion-panel-header>
+        <p>
+          Server-side fetching can be triggered by more than an obvious URL field. Review features
+          that retrieve remote images, previews, imports, feeds, or documents, as well as parsers
+          and background services that follow external references.
+        </p>
+        <p>
+          Depending on network access and how responses are handled, an unsafe fetch can expose
+          internal services, enable unintended outbound requests, or disclose fetched data. A blind
+          issue may still be observable through controlled telemetry even when response content is
+          not shown to the user.
+        </p>
+      </mat-expansion-panel>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Examples &amp; Interpreting Results </mat-panel-title>
+        </mat-expansion-panel-header>
+        <ul>
+          <li>
+            <strong>Remote preview:</strong> In an authorized lab, submit a unique URL such as
+            <code>https://your-controlled-host.example/ssrf-probe</code> to a preview or import
+            feature. A matching request in that host's logs is evidence that the application
+            fetched the URL.
+          </li>
+          <li>
+            <strong>Blind behavior:</strong> If the application shows only a generic success
+            message, but your controlled endpoint records the request, the fetch is blind from the
+            user interface. This confirms a server-side request, not access to its response.
+          </li>
+          <li>
+            <strong>Redirect policy:</strong> In a lab, configure two endpoints you control so the
+            first redirects to the second. Check whether the client follows the redirect and whether
+            the destination is validated again; do not redirect to internal or third-party systems.
+          </li>
+          <li>
+            <strong>Less obvious inputs:</strong> Review image previews, feed imports, document
+            processing, and analytics that consume request metadata for server-side fetches. Keep
+            tests to controlled URLs and non-sensitive data.
+          </li>
+        </ul>
+      </mat-expansion-panel>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Validation Pitfalls </mat-panel-title>
+        </mat-expansion-panel-header>
+        <p>
+          Ad-hoc string checks can disagree with the URL parser or HTTP client that ultimately makes
+          the request. Redirects and DNS changes can also cause a destination to differ from the
+          one initially checked. Treat validation as a property of the final network connection,
+          not just the submitted text.
+        </p>
+      </mat-expansion-panel>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Defensive Controls </mat-panel-title>
+        </mat-expansion-panel-header>
+        <ul>
+          <li>Prefer a strict allowlist of required schemes, hosts, and ports; reject unused URL schemes.</li>
+          <li>Parse and normalize with a maintained URL library, then validate the exact destination.</li>
+          <li>Resolve and check IPv4 and IPv6 destinations; deny loopback, private, link-local, and other non-public ranges.</li>
+          <li>Disable redirects or repeat destination and address checks for every redirect hop.</li>
+          <li>Use network egress rules to block internal networks and cloud metadata services.</li>
+          <li>Apply connection timeouts and response-size limits; avoid forwarding sensitive headers or returning raw internal responses.</li>
+          <li>Log blocked fetches and test the controls against the actual resolver, proxy, and HTTP client used in production.</li>
+        </ul>
+      </mat-expansion-panel>
+
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Raw HTTP Examples (Isolated Lab) </mat-panel-title>
+        </mat-expansion-panel-header>
+        <app-terminal [command]="ssrfRawExamples"></app-terminal>
+      </mat-expansion-panel>
       <mat-expansion-panel>
         <mat-expansion-panel-header>
           <mat-panel-title> SSRF Testing </mat-panel-title>
         </mat-expansion-panel-header>
 
         <app-terminal [command]="ssrf"></app-terminal>
+      </mat-expansion-panel>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Internal Port &amp; Endpoint Enumeration </mat-panel-title>
+        </mat-expansion-panel-header>
+        <app-terminal [command]="ssrfEnumeration"></app-terminal>
+      </mat-expansion-panel>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Local File Access </mat-panel-title>
+        </mat-expansion-panel-header>
+        <app-terminal [command]="ssrfFileAccess"></app-terminal>
+      </mat-expansion-panel>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Gopher &amp; Internal Services </mat-panel-title>
+        </mat-expansion-panel-header>
+        <app-terminal [command]="ssrfGopher"></app-terminal>
+      </mat-expansion-panel>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Blind SSRF </mat-panel-title>
+        </mat-expansion-panel-header>
+        <app-terminal [command]="ssrfBlind"></app-terminal>
+      </mat-expansion-panel>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title> Full Walkthrough (curl + Burp Suite) </mat-panel-title>
+        </mat-expansion-panel-header>
+        <app-terminal [command]="ssrfFullWalkthrough"></app-terminal>
       </mat-expansion-panel>
     </ng-container>
     </div>
