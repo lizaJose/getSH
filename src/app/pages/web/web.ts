@@ -18,6 +18,7 @@ export class Web implements OnInit {
   selectedWebSection: string | null = 'recon';
   readonly sections: SectionIndexItem[] = [
     { id: 'recon', label: 'Recon' },
+    { id: 'google-dorks', label: 'Google Dorks', important: true },
     { id: 'technology', label: 'Technology' },
     { id: 'directories', label: 'Directories' },
     { id: 'wordpress', label: 'WordPress' },
@@ -69,6 +70,400 @@ nmap -p80,443 -sC -sV <IP>
 curl -I http://<IP>
 curl -I https://<IP>
   `;
+
+  // =========================================================
+// GOOGLE DORKS
+// =========================================================
+
+googleDorksConcept = `
+# Google Dorking
+
+Google Dorking uses advanced search operators to discover
+publicly indexed information about a target.
+
+# Common objectives:
+- Passive reconnaissance
+- Subdomain discovery
+- Technology identification
+- Endpoint discovery
+- Public document discovery
+- Attack surface mapping
+- Information exposure assessment
+
+# Search engines only return indexed resources.
+# Missing results do not prove that a resource does not exist.
+`;
+
+googleDorksOperators = `
+# Restrict results to a domain
+site:example.com
+
+# Search inside URLs
+inurl:login
+
+# Search inside page titles
+intitle:"Login"
+
+# Search inside page content
+intext:"Welcome"
+
+# Search for specific file types
+filetype:pdf
+ext:pdf
+
+# Exact match
+"exact phrase"
+
+# Exclude a term
+-word
+
+# Exclude a domain
+-site:example.com
+
+# Logical OR
+login OR register
+
+# Wildcard
+"Welcome to *"
+
+# Date filtering
+after:2025-01-01
+before:2026-01-01
+
+# Multiple operators
+site:example.com inurl:login intitle:"Login"
+`;
+
+googleDorksSubdomains = `
+# Discover indexed subdomains
+site:example.com
+
+# Exclude the main website
+site:example.com -site:www.example.com
+
+# Discover development environments
+site:example.com inurl:dev
+
+# Discover staging environments
+site:example.com inurl:staging
+
+# Discover testing environments
+site:example.com inurl:test
+
+# Discover documentation
+site:example.com inurl:docs
+
+# Discover support portals
+site:example.com inurl:support
+
+# Discover API-related pages
+site:example.com inurl:api
+
+# Combine multiple environments
+site:example.com (inurl:dev OR inurl:staging OR inurl:test)
+`;
+
+googleDorksEndpoints = `
+# Login pages
+site:example.com inurl:login
+
+# Registration pages
+site:example.com inurl:register
+
+# Password recovery
+site:example.com inurl:reset
+site:example.com inurl:forgot
+
+# Authentication endpoints
+site:example.com inurl:auth
+site:example.com inurl:sso
+site:example.com inurl:oauth
+
+# API endpoints
+site:example.com inurl:api
+site:example.com inurl:/v1/
+site:example.com inurl:/v2/
+
+# API documentation
+site:example.com "Swagger UI"
+site:example.com "OpenAPI"
+
+# Upload functionality
+site:example.com inurl:upload
+
+# Search functionality
+site:example.com inurl:search
+
+# Download functionality
+site:example.com inurl:download
+`;
+
+googleDorksFiles = `
+# PDF documents
+site:example.com filetype:pdf
+
+# Word documents
+site:example.com filetype:doc
+site:example.com filetype:docx
+
+# Excel documents
+site:example.com filetype:xls
+site:example.com filetype:xlsx
+
+# PowerPoint documents
+site:example.com filetype:ppt
+site:example.com filetype:pptx
+
+# Text files
+site:example.com filetype:txt
+
+# Public structured data
+site:example.com filetype:csv
+site:example.com filetype:json
+site:example.com filetype:xml
+
+# JavaScript resources
+site:example.com filetype:js
+
+# Multiple file types
+site:example.com (filetype:pdf OR filetype:docx)
+
+# Public technical documentation
+site:example.com filetype:pdf "documentation"
+`;
+
+googleDorksTechnology = `
+# WordPress
+site:example.com inurl:wp-content
+site:example.com inurl:wp-login.php
+
+# Drupal
+site:example.com "Powered by Drupal"
+
+# Joomla
+site:example.com "Powered by Joomla"
+
+# PHP applications
+site:example.com inurl:.php
+
+# ASP.NET applications
+site:example.com inurl:.aspx
+
+# Java applications
+site:example.com inurl:.jsp
+
+# Atlassian products
+site:example.com "Atlassian"
+site:example.com "Confluence"
+
+# GitHub
+site:github.com "example.com"
+
+# Public developer documentation
+site:example.com "developer documentation"
+`;
+
+googleDorksParameters = `
+# Search for indexed URLs containing parameters
+site:example.com inurl:"?id="
+site:example.com inurl:"?page="
+site:example.com inurl:"?file="
+site:example.com inurl:"?search="
+site:example.com inurl:"?query="
+site:example.com inurl:"?url="
+site:example.com inurl:"?redirect="
+site:example.com inurl:"?lang="
+site:example.com inurl:"?category="
+site:example.com inurl:"?product="
+
+# Search engines may ignore punctuation.
+# Verify the actual URL before drawing conclusions.
+
+# Parameters are candidates for further assessment,
+# not evidence of vulnerabilities.
+`;
+
+googleDorksExposure = `
+# Information Exposure Assessment
+
+# Search your authorized domain for unexpected indexing
+site:example.com intitle:"Index of"
+
+# Search for publicly indexed error pages
+site:example.com "Internal Server Error"
+site:example.com "Stack Trace"
+site:example.com "Application Error"
+
+# Search for test content
+site:example.com "Test Page"
+site:example.com "Under Construction"
+
+# Search for default server pages
+site:example.com "Welcome to nginx"
+site:example.com "Apache2 Default Page"
+site:example.com "IIS Windows Server"
+
+# Review unexpected documents and directories.
+# Record exposure without collecting sensitive data.
+# Report unintended indexing to the asset owner.
+`;
+
+googleDorksOsint = `
+# Public organization information
+"Example Company"
+
+# Public technical information
+"Example Company" "infrastructure"
+"Example Company" "technology"
+
+# Public repositories
+site:github.com "Example Company"
+site:gitlab.com "Example Company"
+
+# Public security documentation
+site:example.com "security policy"
+site:example.com "responsible disclosure"
+site:example.com "bug bounty"
+
+# Public technical discussions
+site:stackoverflow.com "example.com"
+
+# Public job descriptions
+site:linkedin.com/jobs "Example Company"
+
+# Job descriptions may reveal technologies,
+# frameworks and infrastructure used by an organization.
+`;
+
+googleDorksWorkflow = `
+# Google Dorking - Reconnaissance Workflow
+
+# 1. Define the authorized scope
+site:example.com
+
+# 2. Discover indexed subdomains
+site:example.com -site:www.example.com
+
+# 3. Identify technologies
+site:example.com inurl:wp-content
+site:example.com inurl:.aspx
+
+# 4. Discover application endpoints
+site:example.com inurl:login
+site:example.com inurl:api
+
+# 5. Discover indexed parameters
+site:example.com inurl:"?id="
+
+# 6. Review public documents
+site:example.com filetype:pdf
+
+# 7. Assess unexpected indexing
+site:example.com intitle:"Index of"
+
+# 8. Record discovered assets and URLs
+
+# 9. Validate findings against the authorized scope
+
+# 10. Continue with active reconnaissance if permitted
+`;
+
+googleDorksResources = `
+# Google Advanced Search
+https://www.google.com/advanced_search
+
+# Google Hacking Database (GHDB)
+https://www.exploit-db.com/google-hacking-database
+
+# Google Search Central
+https://developers.google.com/search
+
+# Alternative search engines
+https://www.bing.com
+https://duckduckgo.com
+https://search.yahoo.com
+
+# Different search engines may index different resources.
+`;
+
+googleDorksNotes = `
+# Important Notes
+
+- Google Dorking is primarily passive reconnaissance.
+- Search results may be outdated or incomplete.
+- Search operators can behave differently over time.
+- Indexed content does not imply authorization.
+- A search result is not proof of a vulnerability.
+- Always verify that discovered assets are in scope.
+- Avoid accessing or collecting sensitive information.
+- robots.txt is not an access control mechanism.
+- Sensitive resources require proper authentication.
+- Combine findings with other reconnaissance techniques.
+`;
+
+googleDorksPractical = `
+# Practical Google Dorks
+# Replace example.com with your authorized target.
+
+# Password references in PHP pages
+site:example.com filetype:php intext:"password"
+
+# Directory listing
+site:example.com intitle:"Index of"
+
+# Administrative panels
+site:example.com inurl:admin
+site:example.com intitle:"Admin Panel"
+
+# Authentication portals
+site:example.com inurl:login
+site:example.com inurl:dashboard
+
+# Development and testing environments
+site:example.com inurl:dev
+site:example.com inurl:staging
+site:example.com inurl:test
+
+# PHP error messages
+site:example.com "PHP Warning"
+site:example.com "Fatal error"
+
+# SQL error messages
+site:example.com "SQL syntax"
+site:example.com "mysql_fetch"
+
+# Debug information
+site:example.com "Stack Trace"
+site:example.com "Debug Mode"
+
+# API documentation
+site:example.com "Swagger UI"
+site:example.com "OpenAPI"
+
+# Public configuration documentation
+site:example.com "configuration" filetype:pdf
+
+# Default installation pages
+site:example.com "Welcome to nginx"
+site:example.com "Apache2 Default Page"
+
+# Publicly indexed URL parameters
+site:example.com inurl:"?id="
+site:example.com inurl:"?file="
+site:example.com inurl:"?redirect="
+
+# Public JavaScript resources
+site:example.com filetype:js
+
+# Public technical documents
+site:example.com filetype:pdf "infrastructure"
+site:example.com filetype:pdf "architecture"
+
+# Notes:
+# Search results are potential findings, not confirmed vulnerabilities.
+# Only assess authorized assets.
+# Avoid collecting or downloading exposed sensitive data.
+`;
 
   // =========================================================
   // TECHNOLOGY
